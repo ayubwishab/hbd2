@@ -1,306 +1,1012 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Special Gift For You ❤️</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sacramento&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .cursive { font-family: 'Sacramento', cursive; }
-        .hidden-state { display: none !important; }
-        /* Animasi Balon Melayang */
-        @keyframes floatUp {
-            0% { transform: translateY(20px) rotate(0deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-30px) rotate(5deg); }
-        }
-        .balloon-anim { animation: floatUp 4s ease-in-out infinite alternate; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fotokopi & Susun Berkas A4 Siap Print — AR Developer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header span.badge {
+      font-size: 0.72rem;
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: fit-content;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .upload-box p {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .upload-box small {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    /* Daftar Antrean Berkas */
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .doc-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .doc-item.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .doc-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .doc-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .doc-controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    select, input[type="number"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      width: 24px;
+      height: 26px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .qty-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 6px;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .icon-btn.del:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-preset {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-preset.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .slider-header span:last-child {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #059669;
+    }
+
+    /* Area Pratinjau Lembar A4 */
+    .preview-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .pages-container {
+      flex: 1;
+      min-height: 520px;
+      max-height: 78vh;
+      background: #0b1120;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .a4-sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .page-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .a4-canvas {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      border-radius: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      margin: auto;
+      padding: 30px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Mode Print / Save to PDF A4 Pas Tanpa Margin Browser */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      header, .panel, .preview-toolbar, .page-label, footer {
+        display: none !important;
+      }
+      .container, .preview-area, .pages-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: #fff !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .a4-sheet-wrapper {
+        page-break-after: always;
+        break-after: page;
+        margin: 0;
+        padding: 0;
+      }
+      .a4-sheet-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .a4-canvas {
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        display: block;
+      }
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-b from-sky-200 via-blue-100 to-pink-100 min-h-screen flex items-center justify-center p-4 select-none overflow-x-hidden">
+<body>
 
-    <audio id="bg-music" loop></audio>
+<header>
+  <h1>🖨️ Fotokopi & Susun Berkas A4 <span class="badge">Multi-Copy • Siap PDF</span></h1>
+  <div style="font-size: 0.8rem; color: var(--muted);">Atur jumlah salinan (KTP ×2, KK ×2, dll.) lalu simpan PDF siap cetak</div>
+</header>
 
-    <div class="w-full max-w-md bg-white/60 backdrop-blur-xl border border-white/50 rounded-3xl shadow-2xl shadow-blue-300/40 p-6 relative overflow-hidden min-h-[550px] flex flex-col justify-center transition-all duration-500">
-        
-        <button id="music-btn" class="absolute top-4 right-4 z-50 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full shadow-md flex items-center justify-center text-lg hidden cursor-pointer active:scale-95 transition-all">🎵</button>
-
-        <div id="state-1" class="text-center space-y-6 flex flex-col items-center justify-center fade-in">
-            <button id="btn-open-gift" class="w-28 h-28 bg-gradient-to-tr from-sky-400 to-blue-500 text-white rounded-full shadow-xl shadow-blue-400/40 flex items-center justify-center text-4xl animate-bounce hover:scale-105 transition-all cursor-pointer">
-                💙
-            </button>
-            <div class="space-y-1">
-                <h2 class="text-xs uppercase tracking-widest text-blue-500 font-bold">Tap to open</h2>
-                <p class="text-xs text-slate-400 uppercase tracking-widest">A gift for you</p>
-            </div>
-        </div>
-
-        <div id="state-loading" class="text-center space-y-4 hidden-state">
-            <h1 class="text-2xl font-bold text-slate-700 animate-pulse">Loading, please wait...</h1>
-            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden max-w-[200px] mx-auto">
-                <div class="bg-blue-500 h-full rounded-full w-0 transition-all duration-2000 ease-out" id="loading-bar"></div>
-            </div>
-            <p class="text-xs text-slate-400 uppercase tracking-widest">Opening...</p>
-        </div>
-
-        <div id="state-2" class="space-y-6 hidden-state text-center">
-            <div class="bg-white/80 rounded-2xl p-5 border border-slate-100 shadow-sm text-left relative min-h-[300px] flex flex-col justify-between">
-                <div>
-                    <h3 class="text-2xl font-bold text-blue-500 cursive" id="letter-title"></h3>
-                    <p class="text-slate-600 text-sm leading-relaxed mt-3 italic whitespace-pre-line" id="typing-text"></p>
-                </div>
-                <button id="btn-to-wishes" class="w-full py-3 bg-gradient-to-r from-blue-500 to-sky-500 text-white text-sm font-semibold rounded-xl mt-4 shadow-lg shadow-blue-500/20 active:scale-95 transition-all hidden cursor-pointer">
-                    Open Wishes ✨
-                </button>
-            </div>
-        </div>
-
-        <div id="state-3" class="hidden-state text-center space-y-6">
-            <div class="space-y-1">
-                <h2 class="text-2xl font-extrabold text-slate-800">Wishes for You 🎈</h2>
-                <p class="text-xs text-slate-500">Pecahkan setiap balon untuk membuka harapan indah!</p>
-            </div>
-            
-            <div class="grid grid-cols-3 gap-4 py-6 justify-items-center max-w-[280px] mx-auto" id="balloon-container">
-                </div>
-
-            <div class="text-sm font-semibold text-slate-600">
-                <span id="balloons-popped">0</span> / 5 Balon Dipecahkan
-            </div>
-
-            <button id="btn-to-gallery" class="w-full py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-pink-500/20 active:scale-95 transition-all opacity-40 cursor-not-allowed" disabled>
-                Buka Hadiah Utama 🎁
-            </button>
-        </div>
-
-        <div id="state-4" class="hidden-state text-center space-y-6">
-            <div class="space-y-1">
-                <h2 class="text-2xl font-extrabold text-slate-800 cursive text-3xl">Our Moments 💙</h2>
-                <p class="text-xs text-slate-500 max-w-[280px] mx-auto">Today is yours, I hope it's filled with smiles and happiness.</p>
-            </div>
-
-            <div class="relative w-full aspect-square bg-white border-4 border-white rounded-2xl shadow-xl overflow-hidden group">
-                <img id="gallery-img" src="" alt="Moments" class="w-full h-full object-cover transition-all duration-500 transform scale-100">
-                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-4 text-left">
-                    <p id="gallery-caption" class="text-white text-xs md:text-sm font-medium italic"></p>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-center gap-4">
-                <button id="prev-slide" class="w-10 h-10 bg-white rounded-full shadow border border-slate-100 flex items-center justify-center text-slate-700 active:scale-95 transition-all cursor-pointer">←</button>
-                <div class="flex gap-1.5" id="slider-dots"></div>
-                <button id="next-slide" class="w-10 h-10 bg-white rounded-full shadow border border-slate-100 flex items-center justify-center text-slate-700 active:scale-95 transition-all cursor-pointer">→</button>
-            </div>
-        </div>
-
+<div class="container">
+  <!-- Panel Kiri -->
+  <aside class="panel">
+    <div>
+      <div class="section-title">1. Tambah Gambar Dokumen</div>
+      <div class="upload-box" id="dropZone">
+        <p>+ Pilih / Tarik Banyak Gambar</p>
+        <small>Bisa pilih KTP, NPWP, KK, Ijazah sekaligus (JPG/PNG)</small>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+      </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <div>
+      <div class="section-title">
+        <span>2. Daftar Berkas & Jumlah Copy</span>
+        <span id="totalItemsBadge" style="color: var(--primary);">0 item</span>
+      </div>
+      <div class="doc-list" id="docList">
+        <div style="font-size: 0.8rem; color: var(--muted); text-align: center; padding: 14px;">
+          Belum ada berkas ditambahkan.
+        </div>
+      </div>
+    </div>
 
-    <script>
-        // ==========================================
-        // CONFIGURATION PANEL (Ubah Datamu Di Sini)
-        // ==========================================
-        const CONFIG = {
-            musicUrl: "song.mp3", // Link direct lagu mp3
-            letterTitle: "Dear My Love 💖,",
-            letterText: `Happy birthday sayanggg...\n\nDi hari spesial ini, aku ingin kamu tahu betapa berartinya kamu dalam hidupku. Kehadiranmu membawa kebahagiaan yang tidak bisa digantikan oleh apa pun.\n\nTerima kasih sudah selalu ada, menemani, dan mencintai aku dengan tulus. Semoga di usia barumu ini, semua impianmu perlahan menjadi nyata, langkahmu selalu dimudahkan, dan hatimu selalu dipenuhi kebahagiaan.\n\nAku berharap kita bisa terus berjalan bersama, melewati segala hal, dan menciptakan lebih banyak kenangan indah ke depannya. Aku mencintaimu, hari ini dan selalu.`,
-            
-            // Isi 5 harapan untuk game balon
-            wishes: [
-                "Semoga semua impianmu segera tercapai! ✨",
-                "Selalu diberikan kesehatan dan perlindungan 🤲",
-                "Bahagia selalu setiap harinya yaa 🥰",
-                "Semoga kita bisa terus bersama melewati segalanya 💖",
-                "Makin sayang dan dimudahkan rezekinya 🚀"
-            ],
+    <div>
+      <div class="section-title">3. Preset Efek Fotokopi</div>
+      <div class="preset-grid">
+        <button class="btn-preset active" data-preset="standard">Fotokopi Standar</button>
+        <button class="btn-preset" data-preset="document">Teks Tajam (KK/Surat)</button>
+        <button class="btn-preset" data-preset="ktp">KTP / Foto Wajah</button>
+        <button class="btn-preset" data-preset="clean">Bersih Hemat Tinta</button>
+      </div>
+    </div>
 
-            // Daftar foto dan teks caption di bagian akhir slider
-            gallery: [
-                {
-                    url: "pp1.jpg",
-                    caption: "I hope all your dreams slowly come true. I believe in you, always. 💖"
-                },
-                {
-                    url: "pp2.JPG",
-                    caption: "With you, everything feels more meaningful. Let's stay like this forever. ✨"
-                },
-                {
-                    url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&q=80",
-                    caption: "Your special day. I hope it's filled with all the good things. I love you. 😍"
-                }
-            ]
+    <div>
+      <div class="section-title">4. Pengaturan Efek & Potong</div>
+      <div class="control-group">
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>Ambang Hitam-Putih</span>
+            <span id="valThreshold">138</span>
+          </div>
+          <input type="range" id="threshold" min="40" max="230" value="138" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>Kontras Tinta</span>
+            <span id="valContrast">50</span>
+          </div>
+          <input type="range" id="contrast" min="-50" max="120" value="50" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>Kecerahan Kertas</span>
+            <span id="valBrightness">18</span>
+          </div>
+          <input type="range" id="brightness" min="-80" max="80" value="18" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="useDither" />
+          <span>Mode Halftone (agar foto wajah KTP tidak gelap)</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="useCutBorder" checked />
+          <span>Garis tipis pembatas potong di sekeliling kartu</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Area Pratinjau Lembar A4 -->
+  <main class="preview-area">
+    <div class="preview-toolbar">
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <span id="pageSummary" style="font-size: 0.85rem; font-weight: 600;">Total: 0 Halaman A4</span>
+        <button class="btn btn-secondary" id="btnClearAll" disabled>🗑️ Hapus Semua</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-success" id="btnPrintPdf" disabled>🖨️ Simpan PDF / Cetak A4</button>
+      </div>
+    </div>
+
+    <div class="pages-container" id="pagesContainer">
+      <div class="empty-state" id="emptyState">
+        <p><strong>Lembar Kertas A4 Kosong</strong></p>
+        <small>Unggah gambar KTP, KK, atau berkas lain di sebelah kiri, lalu tentukan jumlah salinannya.</small>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  Build by Ayub R <span id="year"></span> • AR Developer
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  const fileInput = document.getElementById("fileInput");
+  const dropZone = document.getElementById("dropZone");
+  const docListEl = document.getElementById("docList");
+  const pagesContainer = document.getElementById("pagesContainer");
+  const emptyState = document.getElementById("emptyState");
+  const totalItemsBadge = document.getElementById("totalItemsBadge");
+  const pageSummary = document.getElementById("pageSummary");
+  const btnClearAll = document.getElementById("btnClearAll");
+  const btnPrintPdf = document.getElementById("btnPrintPdf");
+
+  const thresholdEl = document.getElementById("threshold");
+  const contrastEl = document.getElementById("contrast");
+  const brightnessEl = document.getElementById("brightness");
+  const useDitherEl = document.getElementById("useDither");
+  const useCutBorderEl = document.getElementById("useCutBorder");
+
+  const valThreshold = document.getElementById("valThreshold");
+  const valContrast = document.getElementById("valContrast");
+  const valBrightness = document.getElementById("valBrightness");
+  const presetBtns = document.querySelectorAll(".btn-preset");
+
+  // Resolusi A4 pada ~150 DPI agar tajam saat dicetak & ringan di browser (1240 x 1754 px)
+  const A4_W = 1240;
+  const A4_H = 1754;
+  const MARGIN = 55; // ~9.3 mm margin luar
+  const GAP = 30;    // ~5 mm jarak antar dokumen
+
+  // Definisi ukuran layout di atas A4 (dalam piksel skala 1240x1754)
+  // 1 mm ≈ 5.905 px
+  const SIZE_MODES = {
+    card:     { label: "Kartu (KTP/NPWP - 8/hal)", w: 506, h: 319 }, // 85.6mm x 54mm
+    half:     { label: "1/2 Halaman (Rekening)",   w: 1130, h: 790 },
+    full:     { label: "1 Halaman Penuh (KK/Ijazah)", w: 1130, h: 1644 }
+  };
+
+  let docs = []; // { id, name, img, qty, mode, rotation, processedCanvas }
+  let renderTimeout = null;
+
+  const PRESETS = {
+    standard: { threshold: 138, contrast: 50, brightness: 18, dither: false },
+    document: { threshold: 158, contrast: 80, brightness: 28, dither: false },
+    ktp:      { threshold: 128, contrast: 38, brightness: 12, dither: true },
+    clean:    { threshold: 170, contrast: 92, brightness: 36, dither: false }
+  };
+
+  // Upload Events
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener("change", (e) => {
+    if (e.target.files.length) handleFiles(e.target.files);
+    fileInput.value = "";
+  });
+
+  function detectDefaultMode(fileName, img) {
+    const lower = fileName.toLowerCase();
+    if (lower.includes("ktp") || lower.includes("npwp") || lower.includes("sim") || lower.includes("kartu")) {
+      return "card";
+    }
+    if (lower.includes("rek") || lower.includes("buku")) {
+      return "half";
+    }
+    if (lower.includes("kk") || lower.includes("ijazah") || lower.includes("skck") || lower.includes("lamaran")) {
+      return "full";
+    }
+    // Deteksi rasio gambar: jika landscape rasio kartu (~1.5 - 1.7), default ke kartu
+    const ratio = img.width / img.height;
+    if (ratio >= 1.45 && ratio <= 1.75) return "card";
+    return "full";
+  }
+
+  function handleFiles(fileList) {
+    const files = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+    if (!files.length) return;
+
+    let loadedCount = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const mode = detectDefaultMode(file.name, img);
+          const defaultQty = mode === "card" ? 2 : (mode === "full" ? 2 : 2);
+          docs.push({
+            id: Date.now() + Math.random(),
+            name: file.name,
+            img,
+            qty: defaultQty,
+            mode,
+            rotation: 0,
+            processedCanvas: null
+          });
+          loadedCount++;
+          if (loadedCount === files.length) {
+            renderDocList();
+            reprocessAllAndLayout();
+          }
         };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
-        // ==========================================
-        // SYSTEM LOGIC KODE (Jangan Diubah)
-        // ==========================================
-        const audio = document.getElementById('bg-music');
-        audio.src = CONFIG.musicUrl;
+  // Presets & Sliders
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      presetBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const p = PRESETS[btn.dataset.preset];
+      thresholdEl.value = p.threshold;
+      contrastEl.value = p.contrast;
+      brightnessEl.value = p.brightness;
+      useDitherEl.checked = p.dither;
+      updateSliderLabels();
+      scheduleReprocess();
+    });
+  });
 
-        // State 1 ke Loading
-        document.getElementById('btn-open-gift').addEventListener('click', () => {
-            document.getElementById('state-1').classList.add('hidden-state');
-            document.getElementById('state-loading').classList.remove('hidden-state');
-            
-            // Putar musik aman dari block browser
-            audio.play().then(() => {
-                document.getElementById('music-btn').classList.remove('hidden');
-            }).catch(e => console.log("Audio play blocked:", e));
+  function updateSliderLabels() {
+    valThreshold.textContent = thresholdEl.value;
+    valContrast.textContent = contrastEl.value;
+    valBrightness.textContent = brightnessEl.value;
+  }
 
-            // Efek Loading Bar
-            const bar = document.getElementById('loading-bar');
-            setTimeout(() => { bar.style.width = '100%'; }, 100);
+  [thresholdEl, contrastEl, brightnessEl, useDitherEl].forEach(el => {
+    el.addEventListener("input", () => {
+      updateSliderLabels();
+      scheduleReprocess();
+    });
+  });
 
-            // Transisi ke State Surat
-            setTimeout(() => {
-                document.getElementById('state-loading').classList.add('hidden-state');
-                document.getElementById('state-2').classList.remove('hidden-state');
-                startTyping();
-            }, 2500);
-        });
+  useCutBorderEl.addEventListener("change", () => layoutA4Pages());
 
-        // Toggle Musik
-        let isPlaying = true;
-        document.getElementById('music-btn').addEventListener('click', () => {
-            if(isPlaying) { audio.pause(); document.getElementById('music-btn').innerText = "❌"; }
-            else { audio.play(); document.getElementById('music-btn').innerText = "🎵"; }
-            isPlaying = !isPlaying;
-        });
+  function scheduleReprocess() {
+    clearTimeout(renderTimeout);
+    renderTimeout = setTimeout(() => reprocessAllAndLayout(), 80);
+  }
 
-        // Efek Mengetik Otomatis Halaman Surat
-        function startTyping() {
-            document.getElementById('letter-title').innerText = CONFIG.letterTitle;
-            const textElement = document.getElementById('typing-text');
-            const fullText = CONFIG.letterText;
-            let index = 0;
+  btnClearAll.addEventListener("click", () => {
+    docs = [];
+    renderDocList();
+    layoutA4Pages();
+  });
 
-            function type() {
-                if (index < fullText.length) {
-                    textElement.innerHTML += fullText.charAt(index);
-                    index++;
-                    setTimeout(type, 35); // Kecepatan ngetik teks surat
-                } else {
-                    document.getElementById('btn-to-wishes').classList.remove('hidden');
-                }
-            }
-            type();
+  btnPrintPdf.addEventListener("click", () => {
+    window.print();
+  });
+
+  function renderDocList() {
+    const totalCopies = docs.reduce((sum, d) => sum + d.qty, 0);
+    totalItemsBadge.textContent = `${docs.length} berkas (${totalCopies} copy)`;
+    btnClearAll.disabled = docs.length === 0;
+    btnPrintPdf.disabled = docs.length === 0;
+
+    if (docs.length === 0) {
+      docListEl.innerHTML = `<div style="font-size: 0.8rem; color: var(--muted); text-align: center; padding: 14px;">Belum ada berkas ditambahkan.</div>`;
+      return;
+    }
+
+    docListEl.innerHTML = "";
+    docs.forEach((doc, index) => {
+      const item = document.createElement("div");
+      item.className = "doc-item";
+
+      item.innerHTML = `
+        <div class="doc-top">
+          <img class="doc-thumb" src="${doc.img.src}" alt="thumb" />
+          <div class="doc-meta">
+            <div class="doc-name" title="${doc.name}">${doc.name}</div>
+            <div class="doc-sub">Jumlah cetak: <strong>${doc.qty} lembar/potong</strong></div>
+          </div>
+          <button class="icon-btn" data-act="rotate" title="Putar 90°">↻</button>
+          <button class="icon-btn del" data-act="delete" title="Hapus">✕</button>
+        </div>
+        <div class="doc-controls">
+          <select data-act="mode">
+            <option value="card" ${doc.mode === "card" ? "selected" : ""}>Kartu (KTP/NPWP)</option>
+            <option value="half" ${doc.mode === "half" ? "selected" : ""}>1/2 Halaman A4</option>
+            <option value="full" ${doc.mode === "full" ? "selected" : ""}>1 Halaman Penuh A4</option>
+          </select>
+          <div class="qty-box">
+            <button class="qty-btn" data-act="minus">−</button>
+            <span class="qty-val">${doc.qty}</span>
+            <button class="qty-btn" data-act="plus">+</button>
+          </div>
+        </div>
+      `;
+
+      item.querySelector('[data-act="rotate"]').addEventListener("click", () => {
+        doc.rotation = (doc.rotation + 90) % 360;
+        processSingleDoc(doc);
+        layoutA4Pages();
+      });
+
+      item.querySelector('[data-act="delete"]').addEventListener("click", () => {
+        docs.splice(index, 1);
+        renderDocList();
+        layoutA4Pages();
+      });
+
+      item.querySelector('[data-act="mode"]').addEventListener("change", (e) => {
+        doc.mode = e.target.value;
+        layoutA4Pages();
+      });
+
+      item.querySelector('[data-act="minus"]').addEventListener("click", () => {
+        if (doc.qty > 1) {
+          doc.qty--;
+          renderDocList();
+          layoutA4Pages();
         }
+      });
 
-        // Pindah dari Surat ke Mini Game Balon
-        document.getElementById('btn-to-wishes').addEventListener('click', () => {
-            document.getElementById('state-2').classList.add('hidden-state');
-            document.getElementById('state-3').classList.remove('hidden-state');
-            initBalloons();
-        });
-
-        // Logic Mini Game Balon
-        let poppedCount = 0;
-        function initBalloons() {
-            const container = document.getElementById('balloon-container');
-            // Menyiapkan warna balon estetik pastel bervariasi
-            const colors = ['bg-sky-400', 'bg-pink-400', 'bg-purple-400', 'bg-teal-400', 'bg-rose-400'];
-            
-            for (let i = 0; i < 5; i++) {
-                const b = document.createElement('button');
-                // Menggabungkan gaya styling balon bulat melayang
-                b.className = `w-14 h-18 ${colors[i]} rounded-full relative shadow-md text-white font-bold text-lg flex items-center justify-center cursor-pointer balloon-anim active:scale-90 transition-all`;
-                b.style.animationDelay = `${i * 0.3}s`;
-                b.innerText = i + 1;
-                
-                // Event klik pecah balon
-                b.addEventListener('click', () => {
-                    if (!b.classList.contains('popped')) {
-                        b.classList.add('popped');
-                        // Efek pecah (hilang)
-                        b.style.transform = 'scale(0)';
-                        b.style.opacity = '0';
-                        setTimeout(() => b.style.visibility = 'hidden', 300);
-                        
-                        // Bunyi ledakan visual (Confetti mini)
-                        confetti({ particleCount: 30, spread: 40, origin: { x: b.getBoundingClientRect().left / window.innerWidth, y: b.getBoundingClientRect().top / window.innerHeight } });
-                        
-                        // Munculkan isi pop up wish harapan
-                        alert(`Wish #${i+1}:\n${CONFIG.wishes[i]}`);
-                        
-                        poppedCount++;
-                        document.getElementById('balloons-popped').innerText = poppedCount;
-                        
-                        // Jika ke-5 balon tuntas dipecahkan
-                        if (poppedCount === 5) {
-                            const btnGallery = document.getElementById('btn-to-gallery');
-                            btnGallery.removeAttribute('disabled');
-                            btnGallery.classList.remove('opacity-40', 'cursor-not-allowed');
-                            btnGallery.classList.add('scale-105');
-                        }
-                    }
-                });
-                container.appendChild(b);
-            }
+      item.querySelector('[data-act="plus"]').addEventListener("click", () => {
+        if (doc.qty < 30) {
+          doc.qty++;
+          renderDocList();
+          layoutA4Pages();
         }
+      });
 
-        // Pindah dari Balon ke Galeri Utama
-        document.getElementById('btn-to-gallery').addEventListener('click', () => {
-            if (poppedCount === 5) {
-                document.getElementById('state-3').classList.add('hidden-state');
-                document.getElementById('state-4').classList.remove('hidden-state');
-                // Ledakan selebrasi pesta meriah di galeri akhir
-                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-                initSlider();
-            }
-        });
+      docListEl.appendChild(item);
+    });
+  }
 
-        // Logic Slider / Carousel Galeri
-        let currentSlide = 0;
-        function initSlider() {
-            updateSlide();
-            const dotsContainer = document.getElementById('slider-dots');
-            dotsContainer.innerHTML = '';
-            
-            CONFIG.gallery.forEach((_, idx) => {
-                const dot = document.createElement('div');
-                dot.className = `w-2 h-2 rounded-full transition-all ${idx === 0 ? 'bg-blue-500 w-4' : 'bg-slate-300'}`;
-                dot.id = `dot-${idx}`;
-                dotsContainer.appendChild(dot);
-            });
+  function processSingleDoc(doc) {
+    const offCanvas = document.createElement("canvas");
+    const ctx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+    const maxDim = 1600;
+    let w = doc.img.width;
+    let h = doc.img.height;
+    if (w > maxDim || h > maxDim) {
+      if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+      else { w = Math.round((w * maxDim) / h); h = maxDim; }
+    }
+
+    if (doc.rotation === 90 || doc.rotation === 270) {
+      offCanvas.width = h;
+      offCanvas.height = w;
+    } else {
+      offCanvas.width = w;
+      offCanvas.height = h;
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+    ctx.save();
+    ctx.translate(offCanvas.width / 2, offCanvas.height / 2);
+    ctx.rotate((doc.rotation * Math.PI) / 180);
+    ctx.drawImage(doc.img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    const cw = offCanvas.width;
+    const ch = offCanvas.height;
+    const imgData = ctx.getImageData(0, 0, cw, ch);
+    const data = imgData.data;
+
+    const threshold = parseInt(thresholdEl.value, 10);
+    const contrast = parseInt(contrastEl.value, 10);
+    const brightness = parseInt(brightnessEl.value, 10);
+    const useDither = useDitherEl.checked;
+    const contrastFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+    const grayBuffer = new Float32Array(cw * ch);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      let g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      g = contrastFactor * (g - 128) + 128 + brightness;
+      grayBuffer[p] = Math.min(255, Math.max(0, g));
+    }
+
+    if (useDither) {
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+          const idx = y * cw + x;
+          const oldP = grayBuffer[idx];
+          const newP = oldP < threshold ? 18 : 255;
+          grayBuffer[idx] = newP;
+          const err = oldP - newP;
+          if (x + 1 < cw) grayBuffer[idx + 1] += (err * 7) / 16;
+          if (x - 1 >= 0 && y + 1 < ch) grayBuffer[idx + cw - 1] += (err * 3) / 16;
+          if (y + 1 < ch) grayBuffer[idx + cw] += (err * 5) / 16;
+          if (x + 1 < cw && y + 1 < ch) grayBuffer[idx + cw + 1] += (err * 1) / 16;
         }
+      }
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        data[i] = data[i + 1] = data[i + 2] = grayBuffer[p];
+        data[i + 3] = 255;
+      }
+    } else {
+      const soft = 16;
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const g = grayBuffer[p];
+        let v;
+        if (g < threshold - soft) v = 18;
+        else if (g > threshold + soft) v = 255;
+        else v = Math.round(18 + ((g - (threshold - soft)) / (2 * soft)) * 237);
+        data[i] = data[i + 1] = data[i + 2] = v;
+        data[i + 3] = 255;
+      }
+    }
 
-        function updateSlide() {
-            const img = document.getElementById('gallery-img');
-            const caption = document.getElementById('gallery-caption');
-            
-            // Efek transisi halus gambar berganti
-            img.style.opacity = '0.4';
-            setTimeout(() => {
-                img.src = CONFIG.gallery[currentSlide].url;
-                caption.innerText = CONFIG.gallery[currentSlide].caption;
-                img.style.opacity = '1';
-            }, 200);
+    ctx.putImageData(imgData, 0, 0);
+    doc.processedCanvas = offCanvas;
+  }
 
-            // Update indikator dots aktif
-            CONFIG.gallery.forEach((_, idx) => {
-                const d = document.getElementById(`dot-${idx}`);
-                if(d) {
-                    if(idx === currentSlide) { d.className = 'w-2 h-2 rounded-full bg-blue-500 w-4 transition-all'; }
-                    else { d.className = 'w-2 h-2 rounded-full bg-slate-300 transition-all'; }
-                }
-            });
+  function reprocessAllAndLayout() {
+    docs.forEach(doc => processSingleDoc(doc));
+    layoutA4Pages();
+  }
+
+  function layoutA4Pages() {
+    pagesContainer.innerHTML = "";
+    if (docs.length === 0) {
+      pagesContainer.appendChild(emptyState);
+      pageSummary.textContent = "Total: 0 Halaman A4";
+      return;
+    }
+
+    // Buat daftar seluruh item salinan yang akan disusun ke halaman A4
+    const queue = [];
+    docs.forEach(doc => {
+      const spec = SIZE_MODES[doc.mode];
+      for (let i = 0; i < doc.qty; i++) {
+        queue.push({
+          canvas: doc.processedCanvas,
+          mode: doc.mode,
+          boxW: spec.w,
+          boxH: spec.h
+        });
+      }
+    });
+
+    // Bin-packing baris sederhana (Shelf Packing) di atas kertas A4 (1240 x 1754)
+    const pages = [];
+    let currentPage = [];
+    let curX = MARGIN;
+    let curY = MARGIN;
+    let rowMaxH = 0;
+
+    queue.forEach(item => {
+      // Cek apakah muat di baris saat ini
+      if (curX + item.boxW > A4_W - MARGIN) {
+        curX = MARGIN;
+        curY += rowMaxH + GAP;
+        rowMaxH = 0;
+      }
+
+      // Cek apakah muat di halaman saat ini
+      if (curY + item.boxH > A4_H - MARGIN) {
+        pages.push(currentPage);
+        currentPage = [];
+        curX = MARGIN;
+        curY = MARGIN;
+        rowMaxH = 0;
+      }
+
+      currentPage.push({
+        ...item,
+        x: curX,
+        y: curY
+      });
+
+      curX += item.boxW + GAP;
+      if (item.boxH > rowMaxH) rowMaxH = item.boxH;
+    });
+
+    if (currentPage.length > 0) pages.push(currentPage);
+
+    pageSummary.textContent = `Total: ${pages.length} Halaman A4`;
+    const drawBorder = useCutBorderEl.checked;
+
+    pages.forEach((items, pageIdx) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "a4-sheet-wrapper";
+
+      const label = document.createElement("div");
+      label.className = "page-label";
+      label.textContent = `Halaman ${pageIdx + 1} dari ${pages.length} (Kertas A4)`;
+
+      const a4Canvas = document.createElement("canvas");
+      a4Canvas.className = "a4-canvas";
+      a4Canvas.width = A4_W;
+      a4Canvas.height = A4_H;
+
+      const ctx = a4Canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, A4_W, A4_H);
+
+      items.forEach(it => {
+        if (!it.canvas) return;
+        // Gambar proporsional (contain) di dalam kotak target agar tidak gepeng
+        const srcW = it.canvas.width;
+        const srcH = it.canvas.height;
+        const scale = Math.min(it.boxW / srcW, it.boxH / srcH);
+        const drawW = srcW * scale;
+        const drawH = srcH * scale;
+        const offsetX = it.x + (it.boxW - drawW) / 2;
+        const offsetY = it.y + (it.boxH - drawH) / 2;
+
+        ctx.drawImage(it.canvas, offsetX, offsetY, drawW, drawH);
+
+        // Garis bantu potong untuk kartu KTP/NPWP
+        if (drawBorder && it.mode === "card") {
+          ctx.save();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(it.x, it.y, it.boxW, it.boxH);
+          ctx.restore();
         }
+      });
 
-        document.getElementById('next-slide').addEventListener('click', () => {
-            currentSlide = (currentSlide + 1) % CONFIG.gallery.length;
-            updateSlide();
-        });
-        document.getElementById('prev-slide').addEventListener('click', () => {
-            currentSlide = (currentSlide - 1 + CONFIG.gallery.length) % CONFIG.gallery.length;
-            updateSlide();
-        });
-    </script>
+      wrapper.appendChild(label);
+      wrapper.appendChild(a4Canvas);
+      pagesContainer.appendChild(wrapper);
+    });
+  }
+</script>
 </body>
 </html>
